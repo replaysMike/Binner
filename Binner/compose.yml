@@ -8,6 +8,9 @@ services:
       BINNER_PORT: 8090
       BINNER_PROVIDER: Binner
       BINNER_DB_FILENAME: /data/binner.db
+      # user and group Binner runs as, and owner of the volumes (default 1001, the "app" user of the image)
+      # PUID: 1001
+      # PGID: 1001
     build:
       dockerfile: ./Dockerfile
     expose:

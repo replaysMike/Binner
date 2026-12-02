@@ -62,8 +62,17 @@ RUN cat /config/appsettings.json
 
 RUN chown -R app /app /config /data /userfiles /certificates /logs
 
+# keep a copy of the default configuration, restored by the entrypoint when /config is an empty bind mount
+RUN mkdir /defaults && cp /config/appsettings.json /config/nlog.config /defaults/
+
+# the entrypoint starts as root, gives the data folders to PUID:PGID, then runs Binner as that user.
+# Defaults to the "app" user of this image; on Unraid for example use PUID=99 PGID=100.
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod 755 /usr/local/bin/docker-entrypoint.sh
+ENV PUID=1001
+ENV PGID=1001
+
 VOLUME ["/config", "/data", "/userfiles", "/certificates", "/logs"]
 
-USER app
-
-ENTRYPOINT ["./Binner.Web"]
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+CMD ["./Binner.Web"]
